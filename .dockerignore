@@ -1,0 +1,28 @@
+# Keep the build context small and free of anything generated locally.
+.git/
+.gitignore
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Generated at runtime — never baked into an image.
+artifacts/
+output/
+*.zip
+*.webm
+*.png
+
+.env
+Dockerfile
+.dockerignore
+Makefile

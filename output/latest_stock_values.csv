@@ -1,0 +1,12 @@
+company name,stock code,timestamp,value,currency,status,error_message,source_url
+VODAFONE GROUP PLC,VOD,2026-07-27T19:46:10Z,120.15,GBX,success,,https://www.londonstockexchange.com/stock/VOD/vodafone-group-plc/company-page
+LLOYDS BANKING GROUP PLC,LLOY,2026-07-27T19:46:17Z,114.70,GBX,success,,https://www.londonstockexchange.com/stock/LLOY/lloyds-banking-group-plc/company-page
+HSBC HOLDINGS PLC,HSBA,2026-07-27T19:46:23Z,1551.20,GBX,success,,https://www.londonstockexchange.com/stock/HSBA/hsbc-holdings-plc/company-page
+GLENCORE PLC,GLEN,2026-07-27T19:46:29Z,519.10,GBX,success,,https://www.londonstockexchange.com/stock/GLEN/glencore-plc/company-page
+BT GROUP PLC,BT.A,2026-07-27T19:46:39Z,198.85,GBX,success,,https://www.londonstockexchange.com/stock/BT.A/bt-group-plc/company-page
+BARCLAYS PLC,BARC,2026-07-27T19:46:46Z,530.40,GBX,success,,https://www.londonstockexchange.com/stock/BARC/barclays-plc/company-page
+CENTRICA PLC,CNA,2026-07-27T19:46:53Z,159.80,GBX,success,,https://www.londonstockexchange.com/stock/CNA/centrica-plc/company-page
+BP PLC,BP.,2026-07-27T19:47:01Z,534.30,GBX,success,,https://www.londonstockexchange.com/stock/BP./bp-plc/company-page
+OCADO GROUP PLC,OCDO,2026-07-27T19:47:10Z,184.60,GBX,success,,https://www.londonstockexchange.com/stock/OCDO/ocado-group-plc/company-page
+BURBERRY GROUP PLC,BRBY,2026-07-27T19:47:17Z,1086.00,GBX,success,,https://www.londonstockexchange.com/stock/BRBY/burberry-group-plc/company-page
+NON EXISTING COMPANY LLC,NON,2026-07-27T19:47:22Z,,,not_found,No matching LSE equity instrument was found,

@@ -23,9 +23,11 @@ playwright-report/
 test-results/
 ms-playwright/
 
-# Run output — only a verified, intentionally committed result is force-added
+# Run output is generated and stays untracked, except the one verified result
+# committed as an assessment deliverable.
 output/*
 !output/.gitkeep
+!output/latest_stock_values.csv
 
 # Local environment
 .env

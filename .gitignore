@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Playwright / browser automation artifacts
+artifacts/*
+!artifacts/.gitkeep
+*.zip
+*.webm
+playwright-report/
+test-results/
+ms-playwright/
+
+# Run output — only a verified, intentionally committed result is force-added
+output/*
+!output/.gitkeep
+
+# Local environment
+.env
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store

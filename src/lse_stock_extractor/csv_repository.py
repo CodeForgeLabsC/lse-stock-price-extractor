@@ -136,6 +136,9 @@ def write_results(path: Path, results: Sequence[RowResult]) -> None:
             os.fsync(handle.fileno())
         os.replace(temporary_path, path)
     except BaseException:
+        # Deliberately broader than Exception: a KeyboardInterrupt mid-write
+        # must still not leave a stray temporary file beside the client's
+        # results. Nothing is swallowed — the failure is re-raised unchanged.
         temporary_path.unlink(missing_ok=True)
         raise
 

@@ -33,6 +33,7 @@ from lse_stock_extractor.exceptions import (
     InstrumentNotFoundError,
     NavigationError,
     PriceUnavailableError,
+    RowExtractionError,
 )
 from lse_stock_extractor.lse import selectors
 from lse_stock_extractor.lse.parser import (
@@ -158,7 +159,11 @@ class LseClient:
 
         try:
             return self._read_quote(page, url)
-        except (PriceUnavailableError, NavigationError, ExtractionTimeoutError):
+        except RowExtractionError:
+            # Any failure at the read stage means the page rendered but did not
+            # yield a usable value — a parse error above all, which is the
+            # signal that the site's structure has moved. That is exactly when
+            # a screenshot of what was actually on screen is worth having.
             self._capture_failure(page, lookup_code)
             raise
 

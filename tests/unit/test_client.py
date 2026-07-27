@@ -290,6 +290,17 @@ class TestArtifacts:
 
         assert page.screenshots == []
 
+    def test_a_parse_failure_is_also_captured(self, tmp_path: Path) -> None:
+        """A parse error means the page structure moved — the likeliest reason
+        to want a screenshot, so it must not be left out of the capture."""
+        texts = {**LIVE_TEXTS, selectors.PRICE_VALUE: "not a price"}
+        page = FakePage(texts)
+
+        with pytest.raises(PriceParseError):
+            fetch(page, "VOD", artifacts_dir=tmp_path)
+
+        assert page.screenshots == [str(tmp_path / "failure-VOD.png")]
+
     def test_punctuated_ticker_produces_a_safe_filename(self, tmp_path: Path) -> None:
         texts = {**LIVE_TEXTS, selectors.INSTRUMENT_SYMBOL: "BP.", selectors.PRICE_VALUE: "-"}
         page = FakePage(texts)

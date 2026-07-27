@@ -277,16 +277,16 @@ class TestArtifacts:
         page = FakePage(texts)
 
         with pytest.raises(PriceUnavailableError):
-            fetch(page, "VOD", artifacts_dir=tmp_path, capture_artifacts=True)
+            fetch(page, "VOD", artifacts_dir=tmp_path)
 
         assert page.screenshots == [str(tmp_path / "failure-VOD.png")]
 
-    def test_no_screenshot_is_written_when_disabled(self, tmp_path: Path) -> None:
+    def test_no_screenshot_is_written_without_an_artifacts_directory(self) -> None:
         texts = {**LIVE_TEXTS, selectors.PRICE_VALUE: "-"}
         page = FakePage(texts)
 
         with pytest.raises(PriceUnavailableError):
-            fetch(page, "VOD", artifacts_dir=tmp_path)
+            fetch(page, "VOD")
 
         assert page.screenshots == []
 
@@ -295,7 +295,7 @@ class TestArtifacts:
         page = FakePage(texts)
 
         with pytest.raises(PriceUnavailableError):
-            fetch(page, "BP.", artifacts_dir=tmp_path, capture_artifacts=True)
+            fetch(page, "BP.", artifacts_dir=tmp_path)
 
         assert page.screenshots == [str(tmp_path / "failure-BP..png")]
 

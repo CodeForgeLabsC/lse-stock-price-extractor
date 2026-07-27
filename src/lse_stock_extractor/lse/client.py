@@ -65,12 +65,15 @@ class LseClient:
         headless: bool = True,
         timeout_seconds: float = 30.0,
         artifacts_dir: Path | None = None,
-        capture_artifacts: bool = False,
+        trace: bool = False,
     ) -> None:
         self._headless = headless
         self._timeout_ms = int(timeout_seconds * 1000)
+        # A failure screenshot is written whenever an artifacts directory is
+        # configured; a full Playwright trace only in debug mode, because it is
+        # far larger and is rarely needed to explain a single failed row.
         self._artifacts_dir = artifacts_dir
-        self._capture_artifacts = capture_artifacts and artifacts_dir is not None
+        self._trace = trace and artifacts_dir is not None
         self._playwright: Playwright | None = None
         self._browser: Browser | None = None
         self._context: BrowserContext | None = None
@@ -98,7 +101,7 @@ class LseClient:
             self._browser = self._playwright.chromium.launch(headless=self._headless)
             self._context = self._browser.new_context(viewport=_VIEWPORT)
             self._context.set_default_timeout(self._timeout_ms)
-            if self._capture_artifacts:
+            if self._trace:
                 self._context.tracing.start(screenshots=True, snapshots=True)
             self._page = self._context.new_page()
         except PlaywrightError as exc:
@@ -107,7 +110,7 @@ class LseClient:
 
     def close(self) -> None:
         """Release every browser resource. Safe to call more than once."""
-        if self._capture_artifacts and self._context is not None:
+        if self._trace and self._context is not None:
             self._save_trace()
         for name in ("_page", "_context", "_browser"):
             resource = getattr(self, name)
@@ -271,8 +274,8 @@ class LseClient:
             logger.debug("No cookie banner dismissed: %s", exc)
 
     def _capture_failure(self, page: Page, lookup_code: str) -> None:
-        """Save a screenshot for a browser-side failure when artifacts are enabled."""
-        if not self._capture_artifacts or self._artifacts_dir is None:
+        """Save a screenshot for a browser-side failure, when an artifacts dir is set."""
+        if self._artifacts_dir is None:
             return
         safe_code = _UNSAFE_FILENAME.sub("_", lookup_code) or "unknown"
         destination = self._artifacts_dir / f"failure-{safe_code}.png"

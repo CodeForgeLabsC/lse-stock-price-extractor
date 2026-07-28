@@ -4,12 +4,13 @@ BIN := $(VENV)/bin
 
 INPUT ?= input/london_stock_exchange_input.csv
 OUTPUT ?= output/latest_stock_values.csv
+DASHBOARD ?= output/dashboard.html
 IMAGE ?= lse-stock-extractor
 
 .DEFAULT_GOAL := help
 
 .PHONY: help install browsers format lint typecheck test integration-test run run-headed \
-        docker-build docker-run clean
+        open-dashboard docker-build docker-run clean
 
 help: ## Show the available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -40,11 +41,19 @@ test: ## Run the default suite (never contacts the live website)
 integration-test: ## Run the opt-in tests against the live LSE website
 	$(BIN)/pytest -m integration
 
-run: ## Collect the watchlist headlessly
-	$(BIN)/python -m lse_stock_extractor --input $(INPUT) --output $(OUTPUT)
+# Exit code 2 means the output was written with rows needing review — expected
+# for the supplied watchlist, so it must not read as a build failure. Only a
+# fatal exit 1 stops make.
+run: ## Collect the watchlist headlessly, writing the CSV and the dashboard
+	$(BIN)/python -m lse_stock_extractor --input $(INPUT) --output $(OUTPUT) \
+		--dashboard $(DASHBOARD) || [ $$? -eq 2 ]
 
-run-headed: ## Collect the watchlist with a visible browser, for a demonstration
-	$(BIN)/python -m lse_stock_extractor --input $(INPUT) --output $(OUTPUT) --headed
+run-headed: ## Collect with a visible browser, for a demonstration
+	$(BIN)/python -m lse_stock_extractor --input $(INPUT) --output $(OUTPUT) \
+		--dashboard $(DASHBOARD) --headed || [ $$? -eq 2 ]
+
+open-dashboard: ## Open the last dashboard in the default browser
+	xdg-open $(DASHBOARD) 2>/dev/null || open $(DASHBOARD)
 
 docker-build: ## Build the container image
 	docker build -t $(IMAGE) .
@@ -55,7 +64,8 @@ docker-run: ## Run the collection in the container, mounting input and output
 		-v "$(CURDIR)/output:/data/output" \
 		$(IMAGE) \
 		--input /data/input/$(notdir $(INPUT)) \
-		--output /data/output/$(notdir $(OUTPUT))
+		--output /data/output/$(notdir $(OUTPUT)) \
+		--dashboard /data/output/$(notdir $(DASHBOARD)) || [ $$? -eq 2 ]
 
 clean: ## Remove caches, build products and debugging artifacts
 	rm -rf .pytest_cache .mypy_cache .ruff_cache build dist src/*.egg-info

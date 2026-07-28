@@ -26,6 +26,7 @@ from pathlib import Path
 from lse_stock_extractor import __version__
 from lse_stock_extractor.config import LOG_LEVELS, RunConfig
 from lse_stock_extractor.csv_repository import read_watchlist, write_results
+from lse_stock_extractor.dashboard import write_dashboard
 from lse_stock_extractor.exceptions import FatalError
 from lse_stock_extractor.logging_config import configure_logging
 from lse_stock_extractor.lse.client import LseClient
@@ -104,6 +105,15 @@ def build_parser() -> argparse.ArgumentParser:
         help="Where failure screenshots and debug traces are written.",
     )
     parser.add_argument(
+        "--dashboard",
+        type=Path,
+        default=None,
+        help=(
+            "Also write a self-contained HTML dashboard of the run to this path. "
+            "It embeds the output CSV behind a download button."
+        ),
+    )
+    parser.add_argument(
         "--trace",
         action="store_true",
         help="Record a full Playwright trace for the run. Larger; for debugging.",
@@ -126,6 +136,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             log_level=args.log_level,
             artifacts_dir=args.artifacts_dir,
             trace=args.trace,
+            dashboard_path=args.dashboard,
         ).validate()
         results, summary = _run(config)
     except FatalError as exc:
@@ -159,6 +170,11 @@ def _run(config: RunConfig) -> tuple[list[RowResult], RunSummary]:
 
     write_results(config.output_path, results)
     logger.info("Wrote %d row(s) to %s", len(results), config.output_path)
+
+    if config.dashboard_path is not None:
+        write_dashboard(config.dashboard_path, results, config.output_path)
+        logger.info("Wrote dashboard to %s", config.dashboard_path)
+
     return results, summary
 
 
@@ -166,6 +182,8 @@ def _print_summary(config: RunConfig, results: list[RowResult], summary: RunSumm
     """Write a concise, human-readable run summary to stdout."""
     print(f"\nLondon Stock Exchange extraction — {summary.describe()}")
     print(f"Output: {config.output_path}")
+    if config.dashboard_path is not None:
+        print(f"Dashboard: {config.dashboard_path}")
 
     failures = [result for result in results if not result.succeeded]
     if not failures:

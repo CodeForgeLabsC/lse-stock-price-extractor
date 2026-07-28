@@ -52,6 +52,9 @@ select = [
 # check would have us replace the very inputs we exist to handle.
 "src/lse_stock_extractor/lse/parser.py" = ["RUF001"]
 "tests/unit/test_parser.py" = ["RUF001"]
+# The dashboard is rendered prose: en dashes separate ranges and em dashes set
+# off clauses. Both are correct typography for a page a client reads.
+"src/lse_stock_extractor/dashboard.py" = ["RUF001"]
 
 [tool.mypy]
 python_version = "3.12"

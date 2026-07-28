@@ -292,7 +292,7 @@ flobotics-lse-stock-extractor/
 ├── .gitignore
 ├── input/
 │   └── london_stock_exchange_input.csv    verbatim copy of the supplied file
-├── output/                     generated results (git-ignored except a verified sample)
+├── output/                     generated CSV and dashboard (git-ignored except a verified sample)
 ├── artifacts/                  failure screenshots and debug traces (git-ignored)
 ├── src/lse_stock_extractor/
 │   ├── __init__.py
@@ -303,6 +303,7 @@ flobotics-lse-stock-extractor/
 │   ├── exceptions.py
 │   ├── logging_config.py
 │   ├── csv_repository.py
+│   ├── dashboard.py            self-contained HTML report + CSV export
 │   ├── service.py
 │   └── lse/
 │       ├── client.py
@@ -369,9 +370,14 @@ python -m lse_stock_extractor \
 Or via the Makefile:
 
 ```bash
-make run           # headless
-make run-headed    # visible browser, for a demonstration
+make run             # headless; writes the CSV and the dashboard
+make run-headed      # visible browser, for a demonstration
+make open-dashboard  # open the dashboard in your browser
 ```
+
+`make run` exits cleanly on exit code 2, since "written, some rows need review"
+is the expected outcome for this watchlist rather than a build failure. A fatal
+exit code 1 still stops it.
 
 | Option | Default | Purpose |
 | --- | --- | --- |
@@ -383,6 +389,7 @@ make run-headed    # visible browser, for a demonstration
 | `--max-retries N` | `2` | Retries for transient failures only. |
 | `--log-level LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`. |
 | `--artifacts-dir PATH` | `artifacts` | Where failure screenshots and traces go. |
+| `--dashboard PATH` | off | Also write a self-contained HTML dashboard with a CSV download. |
 | `--trace` | off | Record a full Playwright trace for the run. |
 | `--version` | — | Print the version. |
 
@@ -450,6 +457,37 @@ Output: output/latest_stock_values.csv
 1 row(s) need review:
   NON      not_found          No matching LSE equity instrument was found (NON EXISTING COMPANY LLC)
 ```
+
+### Dashboard and CSV export
+
+Passing `--dashboard PATH` writes a single self-contained HTML file alongside
+the CSV:
+
+```bash
+python -m lse_stock_extractor \
+  --input input/london_stock_exchange_input.csv \
+  --output output/latest_stock_values.csv \
+  --dashboard output/dashboard.html
+```
+
+It renders the run as a ledger — every row with its value, unit, status, UTC
+collection time and a link to the exact LSE page it came from — above a summary
+strip and a "needs review" panel listing anything that failed.
+
+**Exporting the data.** The page carries a **Download CSV** button. The output
+file is embedded in the HTML itself, so the download is byte-for-byte the file
+on disk rather than a re-serialisation that could quietly drift from it; a test
+asserts exactly that. Because everything is inlined, the file can be emailed or
+attached to a ticket and still works offline with no external requests.
+
+Two presentation decisions worth noting:
+
+- A failed row reads **"not recorded"** in place of the value, so the "no figure
+  is ever invented" guarantee is visible rather than merely documented. It is
+  never shown as blank or zero.
+- There is **no chart comparing the prices**. A share price is not a company's
+  value, so ranking GBX figures side by side would imply a comparison that does
+  not exist. The page says so instead of decorating with a misleading graphic.
 
 ## 17. Status and error behaviour
 

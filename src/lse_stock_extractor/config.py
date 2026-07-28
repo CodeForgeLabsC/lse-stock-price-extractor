@@ -27,6 +27,7 @@ class RunConfig:
     log_level: str = "INFO"
     artifacts_dir: Path = Path("artifacts")
     trace: bool = False
+    dashboard_path: Path | None = None
 
     def validate(self) -> RunConfig:
         """Return self once every precondition holds.
@@ -36,6 +37,7 @@ class RunConfig:
         """
         self._validate_input()
         self._validate_output()
+        self._validate_dashboard()
         self._validate_numbers()
         self._validate_log_level()
         self._validate_artifacts_dir()
@@ -63,6 +65,22 @@ class RunConfig:
             ) from exc
         if not parent.is_dir():
             raise ConfigurationError(f"Output directory is not a directory: {parent}")
+
+    def _validate_dashboard(self) -> None:
+        if self.dashboard_path is None:
+            return
+        for name, other in (("input", self.input_path), ("output", self.output_path)):
+            if _same_file(self.dashboard_path, other):
+                raise ConfigurationError(
+                    f"Dashboard path must differ from the {name} path: {self.dashboard_path}"
+                )
+        parent = self.dashboard_path.parent
+        try:
+            parent.mkdir(parents=True, exist_ok=True)
+        except OSError as exc:
+            raise ConfigurationError(
+                f"Dashboard directory cannot be created: {parent} ({exc})"
+            ) from exc
 
     def _validate_numbers(self) -> None:
         if self.timeout_seconds <= 0:
